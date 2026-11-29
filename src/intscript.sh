@@ -1,25 +1,27 @@
 #!/usr/bin/env bash
-
-# Installs Docker on Ubuntu Linux
-
-echo "Installing Docker..."
 set -e
 
-# Install distribution packages.
-sudo apt-get update
-sudo apt-get -qq install ca-certificates curl gnupg lsb-release
+GIT_USER_NAME="toxidreamer"
+GIT_USER_EMAIL="ваш_email@example.com"
 
-# Install key.
-sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-sudo chmod a+r /etc/apt/keyrings/docker.gpg
+echo "=== 1. Обновление пакетов и установка базовых утилит ==="
+sudo apt-get update -y
+sudo apt-get install -y ca-certificates curl git tree htop
 
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
-  $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+echo "=== 2. Настройка Git ==="
+git config --global user.name "$GIT_USER_NAME"
+git config --global user.email "$GIT_USER_EMAIL"
+git config --global init.defaultBranch main
+git --version
 
-# Install Docker with Compose Plugin.
-sudo apt-get update
-sudo apt-get -qq install docker-ce docker-ce-cli containerd.io docker-compose-plugin cgroupfs-mount
+echo "=== 3. Установка Docker и Docker Compose из репозитория Ubuntu ==="
+sudo apt-get install -y docker.io docker-compose-v2
 
-# Verify installation works.
-sudo docker run hello-world
+echo "=== 4. Настройка прав и запуск службы Docker ==="
+sudo usermod -aG docker "$USER"
+sudo service docker start || true
+
+echo "=== 5. Проверка работы Docker ==="
+sudo docker run --rm hello-world
+
+echo "Установка успешно завершена!"
