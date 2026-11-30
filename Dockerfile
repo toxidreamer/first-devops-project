@@ -6,6 +6,6 @@ WORKDIR /app
 
 COPY src/ ./src/
 
-RUN chmod +x ./src/setup.sh
+RUN chmod +x ./src/intscript.sh
 
 CMD ["bash", "-n", "./src/setup.sh"]
